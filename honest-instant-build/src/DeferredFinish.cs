@@ -205,13 +205,28 @@ namespace HonestInstantBuild
         }
 
         /// <summary>
-        /// True when a living duplicant is on this asteroid or in a rocket landed on it: the same
-        /// asteroid-and-its-child-worlds reach <c>MinionResume.AnyMinionHasPerk</c> uses.
+        /// The world whose duplicants can reach an order on this world: a landed rocket's interior
+        /// reaches out to the asteroid it stands on (the game makes that asteroid the interior's parent,
+        /// <c>ClustercraftExteriorDoor</c>), so its duplicants could walk in; an asteroid, or a rocket in
+        /// flight, is its own parent (v0.2.1).
         /// </summary>
-        /// <param name="worldId">The asteroid's world id (<c>Grid.WorldIdx</c> of the cell).</param>
+        /// <param name="worldId">The order's world id (<c>Grid.WorldIdx</c> of the cell).</param>
+        /// <returns>The world id to count duplicants and skills on, with its attached worlds.</returns>
+        public static int ReachOf(int worldId)
+        {
+            WorldContainer w = ClusterManager.Instance.GetWorld(worldId);
+            return w != null ? w.ParentWorldId : worldId;
+        }
+
+        /// <summary>
+        /// True when a living duplicant could reach this world: on this asteroid or in a rocket landed on
+        /// it, or, for a landed rocket's interior, anywhere on its asteroid or in the rockets landed there.
+        /// The same world-and-attached-worlds reach <c>MinionResume.AnyMinionHasPerk</c> uses.
+        /// </summary>
+        /// <param name="worldId">The order's world id (<c>Grid.WorldIdx</c> of the cell).</param>
         /// <returns>False when nobody there could do the work.</returns>
         public static bool AnyDuplicantOn(int worldId) =>
-            Components.LiveMinionIdentities.GetWorldItems(worldId, true).Count > 0;
+            Components.LiveMinionIdentities.GetWorldItems(ReachOf(worldId), true).Count > 0;
     }
 
     /// <summary>Spots the moment the game creates the Build chore for a waiting order.</summary>

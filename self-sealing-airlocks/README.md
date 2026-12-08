@@ -18,6 +18,10 @@ All doors EXCEPT the Pneumatic Door, when set to **Auto** or **Locked**, prevent
 - The Pneumatic Door is unchanged: it always lets gas and liquid through.
 - It doesn't work alongside another self-sealing airlock mod. Turn any other off first, or two copies will patch the same doors.
 
+## Privacy
+
+This mod collects nothing about you and sends nothing about you anywhere. It has no accounts, no analytics, no crash reporting and no advertising, and there is nothing to sell: I do not want your data. It never talks to the internet.
+
 ## How it works
 
 1. When a door on Auto or Locked opens for a duplicant, a Harmony patch on `Door.SetSimState` keeps the door's solid cells instead of letting the game hollow them out. Duplicants still pass, because the game sets who can walk through separately.
@@ -35,6 +39,8 @@ Tested automatically by automated test scripts with many different saves, as wel
 
 See the [top README](../README.md#building): `dotnet build -c Release` in `src`, reading the game's DLLs from `../honest-instant-build/lib/`.
 
+Every change is listed in [CHANGELOG.md](CHANGELOG.md), and commit messages follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
+
 ## How to get support
 
 Please raise an issue on [GitHub](https://github.com/netstrider-canada/oni-mods/issues) if you have any problems and I'll take a look.
@@ -44,6 +50,7 @@ Please raise an issue on [GitHub](https://github.com/netstrider-canada/oni-mods/
 - [Honest Instant Build](../honest-instant-build/README.md): build orders complete instantly, without sandbox mode, but with some honest restrictions. Speeds up gameplay at the cost of some game challenge.
 - [Honest Instant Deconstruction](../honest-instant-deconstruction/README.md): deconstruct orders finish instantly, without sandbox mode, but with some honest restrictions. Speeds up gameplay at the cost of some game challenge.
 - [Honest Instant Dig](../honest-instant-dig/README.md): dig orders finish instantly, without sandbox mode, but with some honest restrictions. Speeds up gameplay at the cost of some game challenge.
+- [Honest Instant Mop](../honest-instant-mop/README.md): mop orders finish instantly, without sandbox mode, but with some honest restrictions. Speeds up gameplay at the cost of some game challenge.
 
 ## Credits and licensing
 
@@ -54,3 +61,7 @@ Previous versions of this mod have not been kept up to date and so I have contin
 - **yohan-id** rewrote it as [SelfSealingAirlocksRevivedV2](https://github.com/yohan-id/SelfSealingAirlocksRevivedV2), the code this copy starts from.
 
 GPL-3.0, as the original: see [LICENSE](LICENSE).
+
+## AI disclosure
+
+I am a 20+ year software engineer. Under my design and direction I used frontier AI coding models to analyze, write, and test code. AI was not used to generate any media (art, music, etc).

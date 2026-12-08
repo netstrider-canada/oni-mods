@@ -21,6 +21,10 @@ Deconstruct orders finish instantly, without sandbox mode, but with some honest 
 - Let you deconstruct anything the game won't.
 - Give any duplicant Building experience for an instant deconstruction.
 
+## Privacy
+
+This mod collects nothing about you and sends nothing about you anywhere. It has no accounts, no analytics, no crash reporting and no advertising, and there is nothing to sell: I do not want your data. It never talks to the internet.
+
 ## How it works
 
 A Harmony patch runs when the game is about to queue a Deconstruct job for a player's order. The game has its own instant branch for that moment, used only in debug mode; the mod takes that same branch in a normal game. Before it does, it applies the game's own refusals: a building the game will not let you deconstruct never reaches it, an order already pending is left alone, and a tile with a swap waiting on it is left to the game. Everything after that (the drops, their temperature, stored items, pipe contents, the "+ mass" pop-ups and the sound) is the game's own code. Each finished order writes one `[HonestInstantDeconstruction]` line to the game log.
@@ -33,6 +37,8 @@ Tested using automated and manual tests on various saves, DLCs on and off, Space
 
 See the [top README](../README.md#building): `dotnet build -c Release` in `src`, reading the game's DLLs from `../honest-instant-build/lib/`.
 
+Every change is listed in [CHANGELOG.md](CHANGELOG.md), and commit messages follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
+
 ## How to get support
 
 Please raise an issue on [GitHub](https://github.com/netstrider-canada/oni-mods/issues) if you have any problems and I'll take a look.
@@ -41,8 +47,13 @@ Please raise an issue on [GitHub](https://github.com/netstrider-canada/oni-mods/
 
 - [Honest Instant Build](../honest-instant-build/README.md): build orders complete instantly, without sandbox mode, but with some honest restrictions. Speeds up gameplay at the cost of some game challenge.
 - [Honest Instant Dig](../honest-instant-dig/README.md): dig orders finish instantly, without sandbox mode, but with some honest restrictions. Speeds up gameplay at the cost of some game challenge.
+- [Honest Instant Mop](../honest-instant-mop/README.md): mop orders finish instantly, without sandbox mode, but with some honest restrictions. Speeds up gameplay at the cost of some game challenge.
 - [Self-sealing Airlocks (Continued)](../self-sealing-airlocks/README.md): doors on Auto or Locked stay airtight, even while a duplicant walks through.
 
 ## Credits and licensing
 
 MIT: see [LICENSE](LICENSE).
+
+## AI disclosure
+
+I am a 20+ year software engineer. Under my design and direction I used frontier AI coding models to analyze, write, and test code. AI was not used to generate any media (art, music, etc).

@@ -42,6 +42,39 @@ namespace HonestInstantBuild
             public bool ViaDig;
             /// <summary>The cells the game digs for this order (empty when none).</summary>
             public List<int> DigCells;
+            /// <summary>Frames waited for the rocket screen to select this rocket module order.</summary>
+            public int SelectWaits;
+            /// <summary>True once a rocket module order's selection has been looked at.</summary>
+            public bool SelectionSettled;
+            /// <summary>What the pull took, once it has run; null before.</summary>
+            public string Report;
+            /// <summary>Frames a short pull has been tried again.</summary>
+            public int PullRetries;
+            /// <summary>True when the rocket screen's "add module" panel was open on this order: reopen it on the finished module.</summary>
+            public bool ReopenAddModule;
+            /// <summary>Where that panel's list was scrolled, to put it back.</summary>
+            public float Scroll;
+        }
+
+        /// <summary>Frames to wait for the rocket screen to select a new rocket module order (it does so one frame after Build).</summary>
+        private const int MaxSelectWaits = 10;
+        /// <summary>Frames a pull that came up short is tried again while the game still counts the stock.</summary>
+        private const int MaxPullRetries = 5;
+
+        /// <summary>Frames to wait for the finished rocket module to be selected before reopening "add module" on it.</summary>
+        private const int MaxReopenWaits = 30;
+
+        /// <summary>The rocket module side screen's private target.</summary>
+        private static readonly AccessTools.FieldRef<RocketModuleSideScreen, ReorderableBuilding> ModuleScreenTarget =
+            AccessTools.FieldRefAccess<RocketModuleSideScreen, ReorderableBuilding>("reorderable");
+
+        /// <summary>A finished rocket module whose "add module" panel is to be reopened.</summary>
+        private sealed class Reopen
+        {
+            public int Cell;
+            public BuildingDef Def;
+            public float Scroll;
+            public int Waits;
         }
 
         /// <summary>Frames to wait for an order's own OnSpawn before leaving it to duplicants.</summary>
@@ -89,7 +122,8 @@ namespace HonestInstantBuild
                 // the same rule as digging).
                 Constructable order = __result.GetComponent<Constructable>();
                 string perk = order != null ? order.requiredSkillPerk : null;
-                if (!string.IsNullOrEmpty(perk) && !MinionResume.AnyMinionHasPerk(perk, Grid.WorldIdx[cell]))
+                // The same reach as the duplicant rule: inside a landed rocket, a skilled duplicant on its asteroid counts.
+                if (!string.IsNullOrEmpty(perk) && !MinionResume.AnyMinionHasPerk(perk, DigRules.ReachOf(Grid.WorldIdx[cell])))
                 {
                     Debug.Log($"{Mod.LogPrefix} {__instance.PrefabID} at cell {cell}: left as a normal order: needs {perk} on this asteroid.");
                     __result.GetComponent<KPrefabID>()?.AddTag(DeferredFinish.LeftNormalTag);
@@ -217,14 +251,53 @@ namespace HonestInstantBuild
                     return;
                 }
 
-                string report = MaterialPull.PullInto(constructable, p.Def, p.World, p.Cell, p.Elements);
-                if (report == null)
+                // Pull the materials into the order now, before any wait below: a rocket module waits up to
+                // ten frames for the screen, and a duplicant picked up the drillcone's gaskets in that time
+                // on a busy colony (self-test hib-30, Systematic-Dimension, 2026-12-06). In the order's own
+                // storage they are safe; a cancel drops them, as it does for a duplicant's deliveries.
+                if (p.Report == null)
                 {
-                    // Stock changed in the one frame between check and pull; whatever was
-                    // delivered stays in the order and duplicants finish it normally.
-                    Debug.Log($"{Mod.LogPrefix} {p.Def.PrefabID} at cell {p.Cell}: stock changed before the pull, left as a normal order.");
-                    return;
+                    p.Report = MaterialPull.PullInto(constructable, p.Def, p.World, p.Cell, p.Elements);
+                    if (p.Report == null && ++p.PullRetries <= MaxPullRetries && MaterialsStillCounted(constructable, p))
+                    {
+                        // The game still counts enough, but a pile vanished from under the pull: one just
+                        // dropped was being merged in the same frame as 22 orders drawing on it (self-test
+                        // ssa-10, 2026-12-07). Try again next frame; what was pulled stays in the order.
+                        UIScheduler.Instance.Schedule("HonestInstantBuild", 0f, Act, p);
+                        return;
+                    }
+                    if (p.Report == null)
+                    {
+                        // Stock really changed between check and pull; whatever was
+                        // delivered stays in the order and duplicants finish it normally.
+                        Debug.Log($"{Mod.LogPrefix} {p.Def.PrefabID} at cell {p.Cell}: stock changed before the pull, left as a normal order.");
+                        return;
+                    }
                 }
+
+                // A rocket module ordered from the rocket screen: the game selects the new order one frame
+                // after Build and reopens "add module" on it, ready for the next module. Finishing the order
+                // first left that screen pointing at an order already gone, and it closed (self-test hib-22,
+                // 2026-12-06). So wait for that selection, then, once finished, reopen "add module" on the
+                // finished module, as the game does on the order.
+                if (!p.SelectionSettled && p.Order.GetComponent<RocketModuleCluster>() != null)
+                {
+                    KSelectable sel = p.Order.GetComponent<KSelectable>();
+                    if (sel != null && !sel.IsSelected && ++p.SelectWaits <= MaxSelectWaits)
+                    {
+                        UIScheduler.Instance.Schedule("HonestInstantBuild", 0f, Act, p);
+                        return;
+                    }
+                    p.SelectionSettled = true;
+                    SelectModuleSideScreen screen = SelectModuleSideScreen.Instance;
+                    p.ReopenAddModule = sel != null && sel.IsSelected && screen != null && screen.isActiveAndEnabled;
+                    // The list's scroll position, read by reflection so this mod needs no UnityEngine.UI reference.
+                    Component scroll = p.ReopenAddModule && screen.mainContents != null ? screen.mainContents.GetComponent("KScrollRect") : null;
+                    if (scroll != null && Traverse.Create(scroll).Property("content").GetValue() is RectTransform content)
+                        p.Scroll = content.anchoredPosition.y;
+                }
+
+                string report = p.Report;
 
                 if (p.ViaDig)
                 {
@@ -249,10 +322,67 @@ namespace HonestInstantBuild
                 constructable.CompleteWork(null);
                 Debug.Log($"{Mod.LogPrefix} built {p.Def.PrefabID} at cell {p.Cell} using {report}.");
                 ScheduleGhostSweep(p.Def, p.Cell, p.Order);
+                if (p.ReopenAddModule)
+                    UIScheduler.Instance.Schedule("HonestInstantBuild", 0f, ReopenAddModule, new Reopen { Cell = p.Cell, Def = p.Def, Scroll = p.Scroll });
             }
             catch (Exception ex)
             {
                 Debug.LogWarning($"{Mod.LogPrefix} finishing {p.Def?.PrefabID} at cell {p.Cell} failed, leaving the order to duplicants: {ex}");
+            }
+        }
+
+        /// <summary>
+        /// True when the asteroid's own count still covers what the order lacks, ingredient by
+        /// ingredient (the recipe less what is already in the order's storage).
+        /// </summary>
+        /// <param name="constructable">The order.</param>
+        /// <param name="p">Its pending record (recipe materials and asteroid).</param>
+        private static bool MaterialsStillCounted(Constructable constructable, Pending p)
+        {
+            Storage storage = constructable.GetComponent<Storage>();
+            foreach (Recipe.Ingredient ingredient in p.Def.CraftRecipe.GetAllIngredients(p.Elements))
+            {
+                float lacking = ingredient.amount - (storage != null ? storage.GetMassAvailable(ingredient.tag) : 0f);
+                if (lacking > 0.001f && p.World.worldInventory.GetAmount(ingredient.tag, true) < lacking) return false;
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Reopens the rocket screen's "add module" panel on a finished rocket module, the same two calls
+        /// the game makes on the order after Build (SelectModuleSideScreen.SelectNextFrame): select it, then
+        /// RocketModuleSideScreen.ClickAddNew with the module just built picked again. Waits for the game's
+        /// own selection of the finished building (Constructable.FinishConstruction selects it a frame later),
+        /// so that selection cannot close the panel again.
+        /// </summary>
+        private static void ReopenAddModule(object data)
+        {
+            var r = (Reopen)data;
+            try
+            {
+                GameObject built = Grid.Objects[r.Cell, (int)ObjectLayer.Building];
+                KSelectable ks = built != null && built.GetComponent<BuildingComplete>() != null ? built.GetComponent<KSelectable>() : null;
+                RocketModuleSideScreen side = RocketModuleSideScreen.instance;
+                bool ready = ks != null && SelectTool.Instance != null && SelectTool.Instance.selected == ks
+                             && side != null && side.isActiveAndEnabled && ModuleScreenTarget(side) != null
+                             && ModuleScreenTarget(side).gameObject == built;
+                if (!ready)
+                {
+                    if (++r.Waits <= MaxReopenWaits)
+                    {
+                        UIScheduler.Instance.Schedule("HonestInstantBuild", 0f, ReopenAddModule, r);
+                        return;
+                    }
+                    if (ks == null) return; // nothing finished there (cancelled meanwhile): leave the screen alone
+                    SelectTool.Instance.Select(ks);
+                    side = RocketModuleSideScreen.instance;
+                    if (side == null) return;
+                }
+                side.ClickAddNew(r.Scroll, r.Def);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"{Mod.LogPrefix} reopening the rocket screen at cell {r.Cell} failed: {ex}");
             }
         }
 

@@ -22,6 +22,10 @@ Build orders complete instantly, without sandbox mode, but with some honest rest
 - Instantly build rocket modules.
 - Change research, discovered materials or placement rules: the mod lets the game place the order its usual way and only then finishes it.
 
+## Privacy
+
+This mod collects nothing about you and sends nothing about you anywhere. It has no accounts, no analytics, no crash reporting and no advertising, and there is nothing to sell: I do not want your data. It never talks to the internet.
+
 ## How it works
 
 A Harmony patch runs right after the game creates any build order (buildings, tile swaps, wires and pipes all go through the same place). It asks the game's own "are the materials available?" check about the asteroid the order is on, before the order reserves anything. If the materials are there, it moves them from the nearest piles into the order and finishes it with the game's own completion code, so temperature, connections and refunds all work as in a normal build. If not, it cancels the order the same way the Cancel tool does. An order over natural ground is left to duplicants, unless Honest Instant Dig is loaded (checked by name when the order is placed; neither mod references the other): then the order is paid, the game's own delivery-complete step places its digs, Honest Instant Dig digs them, and the build is finished the moment the game would hand it to a builder. Each build, refusal or skip writes one `[HonestInstantBuild]` line to the game log.
@@ -34,6 +38,8 @@ Tested using automated tests on various saves, Spaced Out and Vanilla, and playe
 
 See the [top README](../README.md#building): `dotnet build -c Release` in `src`, with the game's DLLs in `lib/`.
 
+Every change is listed in [CHANGELOG.md](CHANGELOG.md), and commit messages follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
+
 ## How to get support
 
 Please raise an issue on [GitHub](https://github.com/netstrider-canada/oni-mods/issues) if you have any problems and I'll take a look.
@@ -42,8 +48,13 @@ Please raise an issue on [GitHub](https://github.com/netstrider-canada/oni-mods/
 
 - [Honest Instant Deconstruction](../honest-instant-deconstruction/README.md): deconstruct orders finish instantly, without sandbox mode, but with some honest restrictions. Speeds up gameplay at the cost of some game challenge.
 - [Honest Instant Dig](../honest-instant-dig/README.md): dig orders finish instantly, without sandbox mode, but with some honest restrictions. Speeds up gameplay at the cost of some game challenge.
+- [Honest Instant Mop](../honest-instant-mop/README.md): mop orders finish instantly, without sandbox mode, but with some honest restrictions. Speeds up gameplay at the cost of some game challenge.
 - [Self-sealing Airlocks (Continued)](../self-sealing-airlocks/README.md): doors on Auto or Locked stay airtight, even while a duplicant walks through.
 
 ## Credits and licensing
 
-MIT: see [LICENSE](LICENSE).
+The rocket engine crash fixed in 0.2.1 was reported by [Dzzzzzzzl](https://github.com/Dzzzzzzzl) in [issue 1](https://github.com/netstrider-canada/oni-mods/issues/1). Thank you! MIT: see [LICENSE](LICENSE).
+
+## AI disclosure
+
+I am a 20+ year software engineer. Under my design and direction I used frontier AI coding models to analyze, write, and test code. AI was not used to generate any media (art, music, etc).

@@ -26,8 +26,8 @@ namespace HonestInstantBuild
         /// <param name="elements">Materials the player picked.</param>
         /// <returns>
         /// A short human-readable list of what was taken ("100 kg SandStone from 2 piles"),
-        /// or null when an ingredient could not be covered - the order is then left to duplicants
-        /// with whatever was delivered.
+        /// or null when an ingredient could not be covered. What was pulled stays in the order, and a
+        /// later call counts it, so the call can simply be repeated.
         /// </returns>
         public static string PullInto(Constructable constructable, BuildingDef def, WorldContainer world, int cell, IList<Tag> elements)
         {
@@ -38,7 +38,9 @@ namespace HonestInstantBuild
             foreach (Recipe.Ingredient ingredient in def.CraftRecipe.GetAllIngredients(elements))
             {
                 float need = ingredient.amount;
-                float have = 0f;
+                // What an earlier, failed try already put in the order counts (the caller retries a few
+                // frames later when a pile vanished mid-frame; see InstantiatePatch.Act).
+                float have = storage.GetMassAvailable(ingredient.tag);
                 int piles = 0;
 
                 // Same rules as the game's own count: nothing a duplicant is carrying

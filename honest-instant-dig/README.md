@@ -23,6 +23,10 @@ Dig orders finish instantly, without sandbox mode, but with some honest restrict
 - Give any duplicant Mining experience for an instant dig.
 - With Honest Instant Build, pay for or dig any of a building over ground nobody on that asteroid can dig yet: it stays a normal order in full.
 
+## Privacy
+
+This mod collects nothing about you and sends nothing about you anywhere. It has no accounts, no analytics, no crash reporting and no advertising, and there is nothing to sell: I do not want your data. It never talks to the internet.
+
 ## How it works
 
 The Dig tool and a build order over natural ground both place the same dig marker. The mod remembers the markers made in the running game (never one a loaded save brings back), and a Harmony patch runs each time the game checks a marker's cell. If a duplicant on that asteroid could dig it now (not Neutronium, and the game's digging skill for that hardness present on a living duplicant there), the mod does what a duplicant's last swing does: it applies the cell's remaining damage in one go. The game's own code then digs the cell, drops the pile and removes the marker. Each dig writes one `[HonestInstantDig]` line to the game log, and so does each one left to duplicants, with the reason.
@@ -37,6 +41,8 @@ Tested using automated tests on various saves, Spaced Out and Vanilla. The autom
 
 See the [top README](../README.md#building): `dotnet build -c Release` in `src`, reading the game's DLLs from `../honest-instant-build/lib/`.
 
+Every change is listed in [CHANGELOG.md](CHANGELOG.md), and commit messages follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
+
 ## How to get support
 
 Please raise an issue on [GitHub](https://github.com/netstrider-canada/oni-mods/issues) if you have any problems and I'll take a look.
@@ -45,8 +51,13 @@ Please raise an issue on [GitHub](https://github.com/netstrider-canada/oni-mods/
 
 - [Honest Instant Build](../honest-instant-build/README.md): build orders complete instantly, without sandbox mode, but with some honest restrictions. Speeds up gameplay at the cost of some game challenge.
 - [Honest Instant Deconstruction](../honest-instant-deconstruction/README.md): deconstruct orders finish instantly, without sandbox mode, but with some honest restrictions. Speeds up gameplay at the cost of some game challenge.
+- [Honest Instant Mop](../honest-instant-mop/README.md): mop orders finish instantly, without sandbox mode, but with some honest restrictions. Speeds up gameplay at the cost of some game challenge.
 - [Self-sealing Airlocks (Continued)](../self-sealing-airlocks/README.md): doors on Auto or Locked stay airtight, even while a duplicant walks through.
 
 ## Credits and licensing
 
 Suggested by ne_propheta on the [Honest Instant Deconstruction](https://steamcommunity.com/sharedfiles/filedetails/?id=3839803714) Workshop page. Thank you! MIT: see [LICENSE](LICENSE).
+
+## AI disclosure
+
+I am a 20+ year software engineer. Under my design and direction I used frontier AI coding models to analyze, write, and test code. AI was not used to generate any media (art, music, etc).

@@ -75,10 +75,26 @@ namespace HonestInstantDeconstruction
                     Debug.Log($"{Mod.LogPrefix} {id} at cell {cell}: left to the game, a replacement is pending.");
                     return true;
                 }
+                // A rocket module whose interior the game is still stamping (a habitat built moments
+                // ago, or while paused) has no interior door yet. Removing it now destroys that world
+                // mid-stamp, and the game's stamp callback then throws on every tick
+                // (ClustercraftExteriorDoor.PairWithInteriorDoor; found by the release gate 2026-12-06).
+                // Leave it a duplicant job: by the time one gets there the interior is finished.
+                ClustercraftExteriorDoor hatch = __instance.GetComponent<ClustercraftExteriorDoor>();
+                if (hatch != null && !hatch.HasTargetWorld())
+                {
+                    Debug.Log($"{Mod.LogPrefix} {id} at cell {cell}: left to duplicants, its interior is still being made.");
+                    return true;
+                }
                 // Nothing a duplicant could not do: an asteroid with no living duplicant on it (nor in a
                 // rocket landed there) keeps the order a duplicant job (decided 2026-11-19). The reach is
-                // the asteroid and its child worlds, as MinionResume.AnyMinionHasPerk counts them.
-                if (Components.LiveMinionIdentities.GetWorldItems(Grid.WorldIdx[cell], true).Count == 0)
+                // the order's world's parent and its child worlds, as MinionResume.AnyMinionHasPerk counts
+                // them: inside a LANDED rocket the parent is the asteroid it stands on, whose duplicants
+                // could walk in; an asteroid, or a rocket in space, is its own parent (v0.1.2, the same rule
+                // as Honest Instant Build 0.2.1).
+                WorldContainer world = ClusterManager.Instance.GetWorld(Grid.WorldIdx[cell]);
+                int reach = world != null ? world.ParentWorldId : Grid.WorldIdx[cell];
+                if (Components.LiveMinionIdentities.GetWorldItems(reach, true).Count == 0)
                 {
                     Debug.Log($"{Mod.LogPrefix} {id} at cell {cell}: left to duplicants, no living duplicant on this asteroid.");
                     return true;
