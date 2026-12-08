@@ -1,5 +1,7 @@
 # Honest Instant Mop
 
+Install: [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3853070493) | [GitHub Releases](https://github.com/netstrider-canada/oni-mods/releases)
+
 Mop orders finish instantly, without sandbox mode, but with some honest restrictions. Speeds up gameplay at the cost of some game challenge.
 
 ## What this mod does
@@ -16,8 +18,6 @@ Mop orders finish instantly, without sandbox mode, but with some honest restrict
 - Mop any tile holding more than 150 kg, including the tiles beside the order. A duplicant slowly sips from those; this mod does not.
 - Let you instantly mop if you don't have a duplicant on that asteroid (a rocket landed there counts).
 - Instantly mop any mop orders you had on your save before turning the mod on. Cancel one and give it again to make it instant.
-- Give any duplicant Tidying experience for an instant mop.
-- Remove the mop marker at once: it stays about a second after the spot is dry (when paused, until you unpause).
 
 ## Privacy
 
