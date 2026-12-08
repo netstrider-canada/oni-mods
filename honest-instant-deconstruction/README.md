@@ -9,6 +9,7 @@ Deconstruct orders finish instantly, without sandbox mode, but with some honest 
 - Deconstruct orders finish instantly, whether given with the Deconstruct tool, from a building's own menu, or from a rocket module's.
 - Gives back exactly what a duplicant would get by deconstructing it: the same materials and amounts, at the building's temperature and with its germs. A storage bin's contents land on the floor, and a pipe's contents spill into its cell, as usual.
 - Works with the game paused or running.
+- Instant deconstruction works on rockets with similar rules: landed rockets count as being on that asteroid, rockets in space instant deconstruct only if dupes are inside.
 
 ## What this mod doesn't do
 

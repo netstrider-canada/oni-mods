@@ -10,6 +10,7 @@ Build orders complete instantly, without sandbox mode, but with some honest rest
 - Tile swaps, wires, and pipes are built instantly too. A swap drops the old material back, as the game does; long wire and pipe drags are joined up and each piece is charged its own cost.
 - Materials are taken from the nearest piles first.
 - Works with the game paused or running.
+- Instant building works on rockets with similar rules: landed rockets count as being on that asteroid, rockets in space instant build only if dupes are inside and the rocket has the resources.
 - Pairs well with my [Honest Instant Dig](../honest-instant-dig/README.md) mod: building over natural tiles happens instantly if both mods are active (assuming you meet all conditions: a duplicant on that asteroid could dig every tile of it).
 
 ## What this mod doesn't do
@@ -19,7 +20,6 @@ Build orders complete instantly, without sandbox mode, but with some honest rest
 - Use resources from other asteroids, you still need to figure out how to transport those.
 - Instantly build over natural tiles: you must dig those first (unless [Honest Instant Dig](../honest-instant-dig/README.md) is also on!). Instead it places a normal, non-instant build order there as usual.
 - Instantly build anything that needs a skill no duplicant on that asteroid has yet (conveyor rails, loaders, receptacles, chutes and bridges, the Auto-Sweeper, Steam Turbines and Heavi-Watt wires). Instead it places a normal, non-instant build order there as usual. Once a duplicant there has the skill, new orders for them are instant too.
-- Instantly build rocket modules.
 - Change research, discovered materials or placement rules: the mod lets the game place the order its usual way and only then finishes it.
 
 ## Privacy
