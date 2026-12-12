@@ -53,7 +53,7 @@ Please raise an issue on [GitHub](https://github.com/netstrider-canada/oni-mods/
 
 ## Credits and licensing
 
-The rocket engine crash fixed in 0.2.1 was reported by [Dzzzzzzzl](https://github.com/Dzzzzzzzl) in [issue 1](https://github.com/netstrider-canada/oni-mods/issues/1). Thank you! MIT: see [LICENSE](LICENSE).
+The rocket engine crash fixed in 0.2.1 and the rocket cabin crash fixed in 0.2.2 were reported by [Dzzzzzzzl](https://github.com/Dzzzzzzzl) in [issue 1](https://github.com/netstrider-canada/oni-mods/issues/1). Thank you! MIT: see [LICENSE](LICENSE).
 
 ## AI disclosure
 

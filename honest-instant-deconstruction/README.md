@@ -53,7 +53,7 @@ Please raise an issue on [GitHub](https://github.com/netstrider-canada/oni-mods/
 
 ## Credits and licensing
 
-MIT: see [LICENSE](LICENSE).
+The lander bug fixed in 0.1.3 was found while testing a crash report from [Dzzzzzzzl](https://github.com/Dzzzzzzzl) in [issue 1](https://github.com/netstrider-canada/oni-mods/issues/1). Thank you! MIT: see [LICENSE](LICENSE).
 
 ## AI disclosure
 
