@@ -1,4 +1,5 @@
 using HarmonyLib;
+using UnityEngine;
 
 namespace HonestInstantBuild
 {
@@ -27,6 +28,56 @@ namespace HonestInstantBuild
             ClustercraftExteriorDoor hatch = module.GetComponent<ClustercraftExteriorDoor>();
             return hatch != null && !hatch.HasTargetWorld();
         }
+
+        /// <summary>True when finishing this building makes a rocket interior (a cabin module).</summary>
+        /// <param name="def">The building being ordered.</param>
+        /// <returns>True when its finished form carries a door to an interior world.</returns>
+        internal static bool MakesInterior(BuildingDef def) =>
+            def != null && def.BuildingComplete != null && def.BuildingComplete.GetComponent<ClustercraftExteriorDoor>() != null;
+
+        /// <summary>
+        /// True when the map still has room for one more rocket interior. The same test the game makes when
+        /// it creates one (<c>Grid.GetFreeGridSpace</c>: <c>BestFit.GetGridOffset</c> over every world, the
+        /// map only as wide and tall as it is), without its side effect of resizing the simulation. The game's
+        /// own order screen only counts cabins (<c>NoFreeRocketInterior</c>, at most 16), so on a small map
+        /// the space runs out first; a cabin finished then has no interior, and selecting it throws
+        /// (<c>ConditionHasControlStation</c>; GitHub issue 1, 2026-12-11).
+        /// </summary>
+        /// <remarks>
+        /// Game build 27244950 (2026-12-10) holds a removed cabin's space until its removal finishes
+        /// (<c>ClusterManager.PendingRocketInteriorDestructions</c>) and added that list to
+        /// <c>GetGridOffset</c>; earlier builds have the three-argument form. The call is found by
+        /// reflection so one DLL works on both; with neither form found it says "room", the game's own
+        /// behaviour.
+        /// </remarks>
+        /// <returns>True when an interior of the game's size still fits.</returns>
+        internal static bool RoomForInterior()
+        {
+            Vector2I size = TUNING.ROCKETRY.ROCKET_INTERIOR_SIZE;
+            object[] args;
+            if (GridOffsetNew != null)
+            {
+                object pending = AccessTools.Property(typeof(ClusterManager), "PendingRocketInteriorDestructions")?.GetValue(ClusterManager.Instance);
+                args = new object[] { ClusterManager.Instance.WorldContainers, pending, size, null };
+                var need = (Vector2I)GridOffsetNew.Invoke(null, args);
+                return need.X <= Grid.WidthInCells && need.Y <= Grid.HeightInCells;
+            }
+            if (GridOffsetOld != null)
+            {
+                args = new object[] { ClusterManager.Instance.WorldContainers, size, null };
+                var need = (Vector2I)GridOffsetOld.Invoke(null, args);
+                return need.X <= Grid.WidthInCells && need.Y <= Grid.HeightInCells;
+            }
+            return true;
+        }
+
+        /// <summary><c>BestFit.GetGridOffset</c> with the pending-removal list (game build 27244950 on), or null.</summary>
+        private static readonly System.Reflection.MethodInfo GridOffsetNew =
+            AccessTools.GetDeclaredMethods(typeof(BestFit)).Find(m => m.Name == "GetGridOffset" && m.GetParameters().Length == 4);
+
+        /// <summary><c>BestFit.GetGridOffset</c> without it (earlier builds), or null.</summary>
+        private static readonly System.Reflection.MethodInfo GridOffsetOld =
+            AccessTools.GetDeclaredMethods(typeof(BestFit)).Find(m => m.Name == "GetGridOffset" && m.GetParameters().Length == 3);
     }
 
     /// <summary>Greys out "Change module" while the module's interior is still being made.</summary>
@@ -52,10 +103,17 @@ namespace HonestInstantBuild
         /// <returns>False to skip the change; true to let the game's method run unchanged.</returns>
         private static bool Prefix(ReorderableBuilding __instance, ref UnityEngine.GameObject __result)
         {
-            if (!InteriorGuard.InteriorPending(__instance)) return true;
+            if (!InteriorGuard.InteriorPending(__instance))
+            {
+                InstantiatePatch.Converting = true;
+                return true;
+            }
             Debug.Log($"{Mod.LogPrefix} {__instance.name}: not changed yet, its interior is still being made.");
             __result = null;
             return false;
         }
+
+        /// <summary>Runs after the change, whether or not it threw: the new order has been made by then.</summary>
+        private static void Finalizer() => InstantiatePatch.Converting = false;
     }
 }

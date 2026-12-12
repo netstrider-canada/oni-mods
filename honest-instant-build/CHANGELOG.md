@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-12
+
+### Fixed
+
+- On a small map with no room left for another rocket cabin's inside, building a cabin crashed the game. That order is now refused, and nothing is spent.
+- Changing a rocket module to one the colony could no longer pay for removed the old module and built nothing. The new module is now left for duplicants to build, as the game does without the mod.
+
 ## [0.2.1] - 2026-12-06
 
 ### Changed
@@ -46,6 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Materials are taken from the nearest piles first.
 - Works while the game is paused.
 
+[0.2.2]: https://github.com/netstrider-canada/oni-mods/releases/tag/honest-instant-build/v0.2.2
 [0.2.1]: https://github.com/netstrider-canada/oni-mods/releases/tag/honest-instant-build/v0.2.1
 [0.2.0]: https://github.com/netstrider-canada/oni-mods/releases/tag/honest-instant-build/v0.2.0
 [0.1.5]: https://github.com/netstrider-canada/oni-mods/releases/tag/honest-instant-build/v0.1.5

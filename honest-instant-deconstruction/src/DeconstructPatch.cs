@@ -86,6 +86,16 @@ namespace HonestInstantDeconstruction
                     Debug.Log($"{Mod.LogPrefix} {id} at cell {cell}: left to duplicants, its interior is still being made.");
                     return true;
                 }
+                // A Trailblazer lander still carrying its duplicant (it is coming down; the game lets
+                // the passenger out the moment it lands). Removing it now deletes that duplicant with
+                // it (self-test hid-16, 2026-12-11). No duplicant could reach it before it lands, so
+                // leave it a duplicant job: by then the passenger is out.
+                MinionStorage passengers = __instance.GetComponent<MinionStorage>();
+                if (passengers != null && passengers.GetStoredMinionInfo().Count > 0)
+                {
+                    Debug.Log($"{Mod.LogPrefix} {id} at cell {cell}: left to duplicants, a duplicant is still inside.");
+                    return true;
+                }
                 // Nothing a duplicant could not do: an asteroid with no living duplicant on it (nor in a
                 // rocket landed there) keeps the order a duplicant job (decided 2026-11-19). The reach is
                 // the order's world's parent and its child worlds, as MinionResume.AnyMinionHasPerk counts

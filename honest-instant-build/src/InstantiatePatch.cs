@@ -54,7 +54,12 @@ namespace HonestInstantBuild
             public bool ReopenAddModule;
             /// <summary>Where that panel's list was scrolled, to put it back.</summary>
             public float Scroll;
+            /// <summary>True when the order replaces a rocket module ("Change module"): the game removes the old module at once.</summary>
+            public bool Converting;
         }
+
+        /// <summary>Set by <see cref="ConvertModulePatch"/> while the game is changing a rocket module.</summary>
+        internal static bool Converting;
 
         /// <summary>Frames to wait for the rocket screen to select a new rocket module order (it does so one frame after Build).</summary>
         private const int MaxSelectWaits = 10;
@@ -173,6 +178,7 @@ namespace HonestInstantBuild
                     Affordable = __instance.MaterialsAvailable(selected_elements, world),
                     ViaDig = viaDig,
                     DigCells = digCells,
+                    Converting = Converting,
                 };
                 // An order this mod will refuse must not have its ground dug first by Honest Instant Dig.
                 if (viaDig && !pending.Affordable) __result.GetComponent<KPrefabID>()?.AddTag(DeferredFinish.LeftNormalTag);
@@ -240,6 +246,29 @@ namespace HonestInstantBuild
                     return;
                 }
                 if (p.Waits > 0) Debug.Log($"{Mod.LogPrefix} {p.Def.PrefabID} at cell {p.Cell}: waited {p.Waits} frame(s) for the order to spawn.");
+
+                // A cabin module when the map has no room left for its interior (GitHub issue 1,
+                // 2026-12-11, a small "mini" cluster map): finished now, the game cannot make its inside and
+                // the rocket breaks. Refused like an order the colony cannot afford (decided
+                // 2026-12-11): nothing taken, with the game's own "max passenger modules" text over it.
+                if (InteriorGuard.MakesInterior(p.Def) && !InteriorGuard.RoomForInterior())
+                {
+                    Debug.Log($"{Mod.LogPrefix} {p.Def.PrefabID} at cell {p.Cell}: refused, no room on the map for another rocket interior.");
+                    PopFXManager.Instance?.SpawnFX(PopFXManager.Instance.sprite_Negative,
+                        STRINGS.UI.UISIDESCREENS.SELECTMODULESIDESCREEN.CONSTRAINTS.PASSENGER_MODULE_AVAILABLE.FAILED.ToString().TrimStart('•', ' '),
+                        p.Order.transform);
+                    p.Order.Trigger((int)GameHashes.Cancel);
+                    return;
+                }
+
+                if (!p.Affordable && p.Converting)
+                {
+                    // A module change the colony cannot pay for: the game has already removed the old
+                    // module (ReorderableBuilding.ConvertModule), so refusing would leave the rocket with
+                    // neither. Left as the normal order the game makes, for duplicants (decided 2026-12-11).
+                    Debug.Log($"{Mod.LogPrefix} {p.Def.PrefabID} at cell {p.Cell}: left as a normal order: a module change the colony cannot pay for yet.");
+                    return;
+                }
 
                 if (!p.Affordable)
                 {

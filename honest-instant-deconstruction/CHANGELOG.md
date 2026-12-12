@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-12
+
+### Fixed
+
+- Deconstructing a Trailblazer lander while it was still coming down deleted the duplicant inside. That lander is now left for a duplicant to take down, so it lands and lets its passenger out first.
+
 ## [0.1.2] - 2026-12-06
 
 ### Changed
@@ -35,6 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Whatever the building held comes out as the game drops it: a storage bin's contents land on the floor, and a pipe's contents spill into its cell.
 - Works while the game is paused.
 
+[0.1.3]: https://github.com/netstrider-canada/oni-mods/releases/tag/honest-instant-deconstruction/v0.1.3
 [0.1.2]: https://github.com/netstrider-canada/oni-mods/releases/tag/honest-instant-deconstruction/v0.1.2
 [0.1.1]: https://github.com/netstrider-canada/oni-mods/releases/tag/honest-instant-deconstruction/v0.1.1
 [0.1.0]: https://github.com/netstrider-canada/oni-mods/releases/tag/honest-instant-deconstruction/v0.1.0
