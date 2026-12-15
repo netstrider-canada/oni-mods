@@ -77,7 +77,16 @@ namespace HonestInstantBuild
 
                 if (have + 0.001f < need)
                 {
-                    Debug.Log($"{Mod.LogPrefix} {def.PrefabID}: needed {need:0.#} kg {ingredient.tag} but only {have:0.#} kg could be pulled.");
+                    // Say what the pull could see, next to every pile of that material on the asteroid, so a
+                    // shortfall the game's own count does not show can be traced (self-test ssa-10, 2026-12-15).
+                    var all = Components.Pickupables.Items
+                        .Where(q => q != null && q.gameObject != null && q.KPrefabID.HasTag(ingredient.tag) && SameAsteroid(q, world.id, parent))
+                        .ToList();
+                    Debug.Log($"{Mod.LogPrefix} {def.PrefabID}: needed {need:0.#} kg {ingredient.tag} but only {have:0.#} kg could be pulled; "
+                        + $"the asteroid's list held {candidates.Count} pile(s), {candidates.Where(q => q != null && q.gameObject != null).Sum(q => q.TotalAmount):0.#} kg; "
+                        + $"all piles: {all.Count}, {all.Sum(q => q.TotalAmount):0.#} kg, of them carried or stored privately {all.Count(q => q.KPrefabID.HasTag(GameTags.StoredPrivate))}, "
+                        + $"in a storage {all.Count(q => q.storage != null)}, out of duplicants' reach {all.Count(q => !q.IsReachable())} "
+                        + $"({all.Where(q => !q.IsReachable()).Sum(q => q.TotalAmount):0.#} kg).");
                     return null;
                 }
                 if (report.Length > 0) report.Append(", ");

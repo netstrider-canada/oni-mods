@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-15
+
+### Fixed
+
+- The version number the mod writes to the game log now matches the mod's version. 0.2.2 still said 0.2.1, which made it look as if the update had not arrived.
+
 ## [0.2.2] - 2026-12-12
 
 ### Fixed
@@ -53,6 +59,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Materials are taken from the nearest piles first.
 - Works while the game is paused.
 
+[0.2.3]: https://github.com/netstrider-canada/oni-mods/releases/tag/honest-instant-build/v0.2.3
 [0.2.2]: https://github.com/netstrider-canada/oni-mods/releases/tag/honest-instant-build/v0.2.2
 [0.2.1]: https://github.com/netstrider-canada/oni-mods/releases/tag/honest-instant-build/v0.2.1
 [0.2.0]: https://github.com/netstrider-canada/oni-mods/releases/tag/honest-instant-build/v0.2.0

@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-15
+
+### Fixed
+
+- The version number the mod writes to the game log now matches the mod's version. 0.1.3 still said 0.1.2, which made it look as if the update had not arrived.
+
 ## [0.1.3] - 2026-12-12
 
 ### Fixed
@@ -41,6 +47,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Whatever the building held comes out as the game drops it: a storage bin's contents land on the floor, and a pipe's contents spill into its cell.
 - Works while the game is paused.
 
+[0.1.4]: https://github.com/netstrider-canada/oni-mods/releases/tag/honest-instant-deconstruction/v0.1.4
 [0.1.3]: https://github.com/netstrider-canada/oni-mods/releases/tag/honest-instant-deconstruction/v0.1.3
 [0.1.2]: https://github.com/netstrider-canada/oni-mods/releases/tag/honest-instant-deconstruction/v0.1.2
 [0.1.1]: https://github.com/netstrider-canada/oni-mods/releases/tag/honest-instant-deconstruction/v0.1.1
